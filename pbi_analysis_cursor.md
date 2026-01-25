@@ -475,5 +475,323 @@ FASCICLE_PATTERN = r'A/\d+/6\s*\(Sect\.\s*(\d+)\)'
 
 ---
 
+## 9. Deep Dive: Financial Information Extraction
+
+### 9.1 Cost Breakdown Granularity
+
+Analysis of 1,210 PBI documents with full text reveals varying levels of financial detail:
+
+| Detail Level | Documents | Percentage | Description |
+|-------------|-----------|------------|-------------|
+| **Total amount only** | 710 | 59.2% | Just the final total cost |
+| **By budget section** | 363 | 30.3% | Costs attributed to specific sections (2, 4, 28, etc.) |
+| **Detailed tables** | 215 | 17.9% | Structured cost tables with "(United States dollars)" header |
+| **By cost type** | 135 | 11.3% | Staff costs, non-post, travel, contractual |
+| **By year** | 120 | 10.0% | Multi-year projections (2024, 2025, 2026...) |
+| **By post grade** | 16 | 1.3% | Individual P-5, P-4, P-3 positions |
+
+### 9.2 Cost Components Commonly Identified
+
+| Component | Frequency | Typical Use |
+|-----------|-----------|-------------|
+| Conference-servicing | 30.0% | Interpretation, documentation, webcasting |
+| Staff costs | 17.1% | Personnel requirements |
+| Contractual services | 11.0% | External services |
+| Non-conference servicing | 9.3% | Substantive support |
+| General operating expenses | 9.1% | Office costs |
+| Furniture & equipment | 7.5% | Capital items |
+| Travel | 7.2% | Mission travel |
+| Interpretation | 6.9% | Meeting services |
+| Supplies & materials | 6.9% | Consumables |
+
+### 9.3 Cost Magnitude Distribution
+
+Analysis of extracted dollar amounts (n=4,277):
+
+| Range | Count | Percentage |
+|-------|-------|------------|
+| $0 - $10,000 | 507 | 11.9% |
+| $10,000 - $100,000 | 1,424 | 33.3% |
+| $100,000 - $500,000 | 1,282 | 30.0% |
+| $500,000 - $1,000,000 | 392 | 9.2% |
+| $1,000,000 - $5,000,000 | 428 | 10.0% |
+| $5,000,000+ | 244 | 5.7% |
+
+**Statistics:**
+- Median: $132,300
+- Mean: $3,910,106 (skewed by large budget figures)
+
+### 9.4 Typical Cost Table Structure
+
+Modern PBIs use a standard table format:
+
+```
+Table 1: Additional resource requirements for conference services
+(United States dollars)
+
+Budget section                                      2025      2026      2027
+─────────────────────────────────────────────────────────────────────────────
+Section 2, GA and ECOSOC affairs                      –    43,200   115,100
+  Other staff costs
+  Documentation
+
+Section 28, Global communications
+  Contractual services
+  Webcasting                                      5,900     5,900         –
+
+Section 29C, Office of ICT
+  Contractual services  
+  Videoconference services                       46,000    46,000         –
+
+Total                                            51,900    95,100   115,100
+```
+
+### 9.5 Example: Complete Financial Breakdown (A/C.1/79/L.84)
+
+**Title:** Nuclear war effects and scientific research  
+**Structure:**
+
+```
+IV. Budgetary implications
+   A. Conference-servicing requirements (Table 1)
+   B. Non-conference-servicing requirements (Table 2)
+
+V. Summary of resource requirements (Table 3)
+   - Section 2 (GA & ECOSOC): $0 / $43,200 / $115,100
+   - Section 4 (Disarmament): $9,500 / $9,500 / $0
+   - Section 28 (Global Communications): $5,900 / $5,900 / $0
+   - Section 29C (ICT): $46,000 / $46,000 / $0
+   - Section 36 (Staff assessment): $0 / $5,200 / $13,800
+   
+   TOTAL: $61,400 / $109,800 / $128,900 (2025/2026/2027)
+```
+
+---
+
+## 10. Deep Dive: Timelines and Duration
+
+### 10.1 Temporal Pattern Prevalence
+
+| Pattern | Documents | Percentage | Description |
+|---------|-----------|------------|-------------|
+| **Biennium reference** | 911 | 75.3% | "for the biennium 2024-2025" |
+| **Sunset/termination** | 395 | 32.6% | End dates, expiration |
+| **Continuation language** | 393 | 32.5% | "continued", "ongoing" |
+| **Annual recurring** | 245 | 20.2% | "annually", "each year" |
+| **Temporary posts** | 76 | 6.3% | Fixed-term positions |
+| **Multi-year projection** | 60 | 5.0% | 2024-2028 type tables |
+| **One-time/non-recurring** | 54 | 4.5% | Single expenditure |
+| **Five-year plans** | 46 | 3.8% | Working group mandates |
+
+### 10.2 Recurrence Types
+
+**A. Biennial Budget Cycle (Most Common)**
+- PBIs are framed within the UN's budget cycle
+- Until ~2020: Biennial budgets (e.g., 1994-1995)
+- After 2020: Annual budgets but still reference biennium
+
+**B. Per Annum Recurring**
+```
+"additional amount of $309,700 per year to augment the current grant"
+```
+
+**C. Multi-Year Mandates**
+```
+Years: 2024, 2025, 2026, 2027, 2028
+Total over 5 years: $3,733,600
+```
+
+**D. One-Time Costs**
+```
+"one-time requirements for furniture and equipment: $15,000"
+```
+
+### 10.3 Duration/Sunset Clause Analysis
+
+| Type | Count | Example |
+|------|-------|---------|
+| **Termination language** | 348 | "terminat*", "expir*" |
+| **Specific end date** | 51 | "through 2030", "until December 2028" |
+| **Renewable/extendable** | 35 | "renewable", "extended" |
+| **Fixed-term (X-year)** | 28 | "two-year", "five-year" |
+
+**Example contexts:**
+- End date: "through 2030, where these latter requirements would be reflected under section 12"
+- Duration: "resources in the amount of $850,000 for 10 years are proposed"
+- Fixed-term: "organized as a series of two-year action-oriented 'implementation cycles'"
+
+### 10.4 How Future Projections Work
+
+PBIs handle future costs in several ways:
+
+1. **Current year only:** Charges to current appropriation/contingency fund
+2. **Future years indicated:** "requirements for 2026 and subsequent years would be reflected under the following sections of the proposed programme budget for the respective years"
+3. **Multi-year tables:** Explicit year-by-year breakdown
+4. **Open-ended:** "thereafter" or "per annum" without end date
+
+### 10.5 Sunset Clause Implications
+
+- **No automatic sunset:** Most PBI costs become recurring unless mandate expires
+- **Working groups:** Often have explicit end dates (e.g., "2024-2028")
+- **Special Rapporteurs:** Annual renewal, costs continue until mandate terminated
+- **One-time vs. recurring:** Clearly distinguished in table structure
+
+---
+
+## 11. Deep Dive: Staff/Post Requirements
+
+### 11.1 Post Grade Distribution in PBIs
+
+| Grade | Documents | Percentage |
+|-------|-----------|------------|
+| General Service (GS) | 775 | 64.6% |
+| P-4 | 198 | 16.5% |
+| P-3 | 189 | 15.8% |
+| P-5 | 151 | 12.6% |
+| P-2 | 74 | 6.2% |
+
+### 11.2 Post Types
+
+| Type | Count | Description |
+|------|-------|-------------|
+| **Consultant** | 170 | External expertise |
+| **General Temporary Assistance (GTA)** | 156 | Short-term staffing |
+| **Temporary post** | 76 | Fixed-term establishment |
+| **Established post** | 14 | Permanent creation (rare) |
+
+### 11.3 Example Post Requirement
+
+```
+Posts requested: 
+- 1 P-5 (Senior Political Affairs Officer)
+- 3 P-4 (Political Affairs Officers)  
+- 8 P-3 (Associate Officers)
+- 1 P-2 (Programme Officer)
+- 3 GS (Administrative Assistants)
+
+Total: 16 posts
+Location: Geneva
+Duration: July 2024 - December 2028
+```
+
+---
+
+## 12. Deep Dive: Absorption and Contingency Fund
+
+### 12.1 Absorption Patterns
+
+| Pattern | Count | Percentage |
+|---------|-------|------------|
+| **"Not possible to identify/absorb"** | 200 | 16.7% |
+| **"Additional appropriation required"** | 177 | 14.8% |
+| **"Within existing resources"** | 96 | 8.0% |
+| **"Can/could be absorbed"** | 89 | 7.4% |
+| **"No budgetary implications"** | 8 | 0.7% |
+
+**Standard language when absorption NOT possible:**
+> "At this stage, it is not possible to identify activities that could be terminated, deferred, curtailed or modified during the biennium..."
+
+### 12.2 Contingency Fund Mechanism
+
+- **Prevalence:** 602 documents mention contingency fund
+- **Charge to fund:** 407 documents (67.6%) explicitly charge costs to fund
+- **Fund level:** Set at 0.75% of approved programme budget
+- **2025 level:** $26,913,200
+
+**How it works:**
+1. PBI identifies additional resource requirements
+2. If within current budget period → charge to contingency fund
+3. If exceeds fund → additional appropriation from Member States
+4. Future years → reflected in proposed programme budgets
+
+### 12.3 Typical Conclusion Section
+
+```
+VI. Potential for absorption
+
+23. No provision has been made in the proposed programme budget for 2025 
+for the activities to be undertaken. At this stage, it is not possible to 
+identify activities that could be terminated, deferred, curtailed or 
+modified during the year. Accordingly, should the General Assembly adopt 
+draft resolution A/C.1/79/L.39, additional resources in the amount of 
+$61,400 would be required under section 4, Disarmament, representing a 
+charge against the contingency fund for 2025.
+```
+
+---
+
+## 13. Implications for Structured Data Extraction
+
+### 13.1 What We Can Reliably Extract
+
+| Data Element | Reliability | Method |
+|--------------|-------------|--------|
+| Total cost | High | Regex on "Total" + dollar amount |
+| Cost by section | High | Table parsing or "Section X... $Y" pattern |
+| Cost by year | Medium | Multi-column table parsing |
+| Post grades | Medium | "P-X" pattern matching |
+| Duration | Medium | Year patterns, "through/until" language |
+| Recurrence | Low | Context-dependent interpretation |
+
+### 13.2 Enhanced Extraction Schema
+
+Building on the Claude analysis schema, add:
+
+```json
+{
+  "financial_detail_level": "by_section" | "by_year" | "total_only",
+  
+  "cost_components": {
+    "conference_servicing": {
+      "documentation": 43200,
+      "webcasting": 5900,
+      "interpretation": 0
+    },
+    "non_conference_servicing": {
+      "staff": 0,
+      "experts": 9500,
+      "travel": 0
+    }
+  },
+  
+  "temporal": {
+    "budget_years": [2025, 2026, 2027],
+    "recurrence_type": "annual" | "one_time" | "multi_year",
+    "end_date": "2027-12-31",
+    "sunset_clause": true,
+    "renewable": false
+  },
+  
+  "posts": [
+    {
+      "grade": "P-3",
+      "title": "Political Affairs Officer",
+      "type": "temporary",
+      "location": "Geneva",
+      "start_date": "2024-07",
+      "end_date": "2028-12",
+      "cost_per_annum": 107800
+    }
+  ],
+  
+  "absorption": {
+    "possible": false,
+    "reason": "no activities can be terminated/deferred",
+    "charge_to": "contingency_fund"
+  }
+}
+```
+
+### 13.3 Key Extraction Challenges
+
+1. **Table parsing:** ASCII tables require column alignment detection
+2. **Multi-page spans:** Tables often split across pages
+3. **Currency normalization:** "United States dollars" vs "$"
+4. **Year disambiguation:** "2024-2025" can mean biennium or range
+5. **Implicit recurrence:** Costs may be recurring without explicit statement
+
+---
+
 *Report generated: January 2026*  
-*Data source: UN Digital Library PBI collection (1,799 documents)*
+*Data source: UN Digital Library PBI collection (1,799 documents)*  
+*Complementary analysis: See pbi_analysis_claude.md for additional detail on document structure and workflow*
