@@ -5,6 +5,16 @@ description = "UN Website Boilerplate"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "aiolimiter>=1.2.1",
+    "backoff>=2.2.1",
     "ipykernel>=7.1.0",
+    "joblib>=1.5.3",
+    "openai>=2.15.0",
     "pandas>=2.3.3",
+    "psycopg2>=2.9.11",
+    "pymupdf>=1.26.7",
+    "python-docx>=1.2.0",
+    "python-dotenv>=1.2.1",
+    "requests>=2.32.5",
+    "tqdm>=4.67.1",
 ]
