@@ -127,7 +127,7 @@ function YearTable({
       <table className="w-full">
         <thead className="border-b bg-gray-50">
           <tr>
-            <SortTh field="resolution">Draft Resolution</SortTh>
+            <SortTh field="resolution">Resolution</SortTh>
             <th className="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Stages</th>
             <th className="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Title</th>
             <SortTh field="amount" align="right">Final Amount</SortTh>
@@ -136,6 +136,7 @@ function YearTable({
         <tbody className="divide-y divide-gray-200">
           {sortedResolutions.map((res) => {
             const isSelected = selectedSymbol === res.draft_resolution_symbol;
+            const displaySymbol = res.final_resolution_symbol || res.draft_resolution_symbol;
             return (
               <tr
                 key={res.draft_resolution_symbol}
@@ -143,7 +144,8 @@ function YearTable({
                 onClick={() => onSelectResolution(res)}
               >
                 <td className="px-4 py-3">
-                  <span className="font-mono text-sm">{res.draft_resolution_symbol}</span>
+                  <span className="font-mono text-sm">{displaySymbol}</span>
+                  {!res.final_resolution_symbol && <span className="ml-1 text-xs text-gray-400">(draft)</span>}
                 </td>
                 <td className="px-4 py-3">
                   <StageBadges stages={res.stages} />
@@ -168,19 +170,35 @@ function DetailContent({ resolution }: { resolution: PBIResolution }) {
   
   return (
     <div className="space-y-6 p-4">
-      {/* Draft Resolution Link */}
-      <a
-        href={`https://undocs.org/en/${resolution.draft_resolution_symbol}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center justify-between rounded border bg-un-blue/5 p-3 text-un-blue hover:bg-un-blue/10"
-      >
-        <div>
-          <p className="text-xs text-gray-500">Draft Resolution</p>
-          <p className="font-mono font-medium">{resolution.draft_resolution_symbol}</p>
-        </div>
-        <ExternalLink className="h-4 w-4" />
-      </a>
+      {/* Resolution Links */}
+      <div className="space-y-2">
+        {resolution.final_resolution_symbol && (
+          <a
+            href={`https://undocs.org/en/${resolution.final_resolution_symbol}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between rounded border bg-un-blue/5 p-3 text-un-blue hover:bg-un-blue/10"
+          >
+            <div>
+              <p className="text-xs text-gray-500">Final Resolution</p>
+              <p className="font-mono font-medium">{resolution.final_resolution_symbol}</p>
+            </div>
+            <ExternalLink className="h-4 w-4" />
+          </a>
+        )}
+        <a
+          href={`https://undocs.org/en/${resolution.draft_resolution_symbol}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`flex items-center justify-between rounded border p-3 hover:bg-gray-50 ${resolution.final_resolution_symbol ? "text-gray-600" : "bg-un-blue/5 text-un-blue hover:bg-un-blue/10"}`}
+        >
+          <div>
+            <p className="text-xs text-gray-500">Draft Resolution</p>
+            <p className="font-mono font-medium">{resolution.draft_resolution_symbol}</p>
+          </div>
+          <ExternalLink className="h-4 w-4" />
+        </a>
+      </div>
 
       {/* Summary */}
       <div className="rounded border bg-gray-50 p-4">
@@ -343,23 +361,6 @@ function DetailContent({ resolution }: { resolution: PBIResolution }) {
         </div>
       )}
 
-      {/* Source Documents */}
-      <div>
-        <h4 className="mb-2 text-sm font-semibold">Source Documents ({resolution._document_count})</h4>
-        <div className="flex flex-wrap gap-1">
-          {resolution._source_documents.map((sym) => (
-            <a
-              key={sym}
-              href={`https://undocs.org/en/${sym}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded bg-gray-100 px-2 py-1 font-mono text-xs text-un-blue hover:underline"
-            >
-              {sym}
-            </a>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

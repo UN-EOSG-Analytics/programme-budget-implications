@@ -75,6 +75,7 @@ export interface CostChange {
 
 export interface PBIResolution {
   draft_resolution_symbol: string;
+  final_resolution_symbol: string | null;
   title: string;
   session: number;
   originating_committee: string;
