@@ -141,7 +141,8 @@ function YearTable({
           {formatAmount(group.total)} · {group.resolutions.length} resolutions
         </span>
       </div>
-      <table className="w-full">
+      <div className="overflow-x-auto">
+      <table className="w-full min-w-[600px]">
         <thead className="border-b bg-gray-50">
           <tr>
             <SortTh field="resolution">Resolution</SortTh>
@@ -178,6 +179,7 @@ function YearTable({
           })}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
