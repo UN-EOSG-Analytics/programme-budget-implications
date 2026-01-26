@@ -853,7 +853,14 @@
         "A/C.2/79/L.56"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/79/234"
+      "final_resolution_symbol": "A/RES/79/234",
+      "followup_reports": [
+        {
+          "symbol": "A/80/224",
+          "title": "International coordination and cooperation to combat illicit financial flows : report of the Secretary-General",
+          "date": "2025-07-22"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.3/79/L.10/Rev.1",
@@ -1217,7 +1224,8 @@
         "A/C.3/79/L.66"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/79/242"
+      "final_resolution_symbol": "A/RES/79/242",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.1/79/L.43",
@@ -1466,7 +1474,14 @@
         "A/C.1/79/L.80"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/79/239"
+      "final_resolution_symbol": "A/RES/79/239",
+      "followup_reports": [
+        {
+          "symbol": "A/80/78",
+          "title": "Artificial intelligence in the military domain and its implications for international peace and security : report of the Secretary-General",
+          "date": "2025-06-05"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.1/79/L.67",
@@ -1759,7 +1774,14 @@
         "A/C.1/79/L.82"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/79/240"
+      "final_resolution_symbol": "A/RES/79/240",
+      "followup_reports": [
+        {
+          "symbol": "A/80/93",
+          "title": "Group of Scientific and Technical Experts on Nuclear Disarmament Verification : report of the Secretary-General",
+          "date": "2025-07-18"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.1/79/L.68/Rev.1",
@@ -2352,7 +2374,14 @@
         "A/C.1/79/L.83"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/79/241"
+      "final_resolution_symbol": "A/RES/79/241",
+      "followup_reports": [
+        {
+          "symbol": "A/79/950",
+          "title": "Comprehensive study of the question of nuclear-weapon-free zones in all its aspects : report of the Secretary-General",
+          "date": "2025-06-16"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/79/L.21",
@@ -2731,7 +2760,19 @@
         "A/C.5/79/26"
       ],
       "_document_count": 3,
-      "final_resolution_symbol": "A/RES/79/257"
+      "final_resolution_symbol": "A/RES/79/257",
+      "followup_reports": [
+        {
+          "symbol": "A/80/112",
+          "title": "Strengthening the effectiveness and impact of the Development Account : report of the Secretary-General",
+          "date": "2025-07-03"
+        },
+        {
+          "symbol": "A/80/153",
+          "title": "Strengthening the effectiveness of the regular programme of technical cooperation : report of the Secretary-General",
+          "date": "2025-07-02"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.2/79/L.8/Rev.1",
@@ -3628,7 +3669,8 @@
         "A/C.2/79/L.58"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/79/235"
+      "final_resolution_symbol": "A/RES/79/235",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.1/79/L.39",
@@ -4323,7 +4365,8 @@
         "A/C.1/79/L.84"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/79/238"
+      "final_resolution_symbol": "A/RES/79/238",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.2/79/L.15/Rev.1",
@@ -4750,7 +4793,14 @@
         "A/C.2/79/L.50"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/79/236"
+      "final_resolution_symbol": "A/RES/79/236",
+      "followup_reports": [
+        {
+          "symbol": "A/80/256",
+          "title": "State of South-South cooperation : report of the Secretary-General",
+          "date": "2025-07-24"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/79/L.26",
@@ -5029,7 +5079,8 @@
         "A/C.5/79/27"
       ],
       "_document_count": 3,
-      "final_resolution_symbol": "A/RES/79/244"
+      "final_resolution_symbol": "A/RES/79/244",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.1/79/L.13",
@@ -5280,7 +5331,8 @@
         "A/C.1/79/L.81"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/79/237"
+      "final_resolution_symbol": "A/RES/79/237",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.3/79/L.22",
@@ -5959,7 +6011,8 @@
         "A/C.3/79/L.53"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": null
+      "final_resolution_symbol": null,
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/79/L.28/Rev.1",
@@ -6284,7 +6337,8 @@
         "A/79/7/ADD.37"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/79/222"
+      "final_resolution_symbol": "A/RES/79/222",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/79/L.28",
@@ -6448,7 +6502,8 @@
         "A/C.5/79/29"
       ],
       "_document_count": 1,
-      "final_resolution_symbol": "A/RES/79/222"
+      "final_resolution_symbol": "A/RES/79/222",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.6/79/L.2/Rev.1",
@@ -6540,7 +6595,14 @@
         "A/C.6/79/L.21"
       ],
       "_document_count": 1,
-      "final_resolution_symbol": "A/RES/79/234"
+      "final_resolution_symbol": "A/RES/79/234",
+      "followup_reports": [
+        {
+          "symbol": "A/80/224",
+          "title": "International coordination and cooperation to combat illicit financial flows : report of the Secretary-General",
+          "date": "2025-07-22"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/78/L.41",
@@ -6789,7 +6851,8 @@
         "A/C.5/78/29"
       ],
       "_document_count": 3,
-      "final_resolution_symbol": "A/RES/78/308"
+      "final_resolution_symbol": "A/RES/78/308",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/78/L.46",
@@ -7218,7 +7281,14 @@
         "A/C.5/78/31"
       ],
       "_document_count": 3,
-      "final_resolution_symbol": "A/RES/78/301"
+      "final_resolution_symbol": "A/RES/78/301",
+      "followup_reports": [
+        {
+          "symbol": "A/78/301 (Part II)",
+          "title": "Activities of the Office of Internal Oversight Services on peace operations for the period from 1 January to 31 December 2023 : report of the Office of Internal Oversight Services",
+          "date": "2024-02-18"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.1/78/L.13",
@@ -7599,7 +7669,8 @@
         "A/C.1/78/L.63"
       ],
       "_document_count": 3,
-      "final_resolution_symbol": null
+      "final_resolution_symbol": null,
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.2/78/L.18/Rev.1",
@@ -8107,7 +8178,8 @@
         "A/C.2/78/L.73"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/78/230"
+      "final_resolution_symbol": "A/RES/78/230",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.1/78/L.56",
@@ -8357,7 +8429,8 @@
         "A/C.1/78/L.66"
       ],
       "_document_count": 5,
-      "final_resolution_symbol": "A/RES/78/241"
+      "final_resolution_symbol": "A/RES/78/241",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.3/78/L.60/Rev.1",
@@ -8933,7 +9006,14 @@
         "A/C.3/78/L.71"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/78/234"
+      "final_resolution_symbol": "A/RES/78/234",
+      "followup_reports": [
+        {
+          "symbol": "A/79/361",
+          "title": "A global call for concrete action for the elimination of racism, racial discrimination, xenophobia and related intolerance and the comprehensive implementation of and follow-up to the Durban Declaration and Programme of Action : report",
+          "date": "2024-09-20"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.3/78/L.55",
@@ -9456,7 +9536,14 @@
         "A/C.3/78/L.73"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/78/235"
+      "final_resolution_symbol": "A/RES/78/235",
+      "followup_reports": [
+        {
+          "symbol": "A/80/297",
+          "title": "Subregional Centre for Human Rights and Democracy in Central Africa : report of the Secretary-General",
+          "date": "2025-08-04"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.2/78/L.45",
@@ -9705,7 +9792,14 @@
         "A/C.2/78/L.72"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/78/232"
+      "final_resolution_symbol": "A/RES/78/232",
+      "followup_reports": [
+        {
+          "symbol": "A/79/527",
+          "title": "Follow-up to and implementation of the SIDS Accelerated Modalities of Action (SAMOA) Pathway and the Mauritius Strategy for the Further Implementation of the Programme of Action for the Sustainable Development of Small Island Developing States : report of the Secretary-General",
+          "date": "2024-10-17"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.1/78/L.31",
@@ -9969,7 +10063,8 @@
         "A/C.1/78/L.64"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/78/239"
+      "final_resolution_symbol": "A/RES/78/239",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.1/78/L.55",
@@ -10798,7 +10893,8 @@
         "A/C.1/78/L.67"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/78/238"
+      "final_resolution_symbol": "A/RES/78/238",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.1/78/L.11",
@@ -11042,7 +11138,19 @@
         "A/C.1/78/L.62"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/78/237"
+      "final_resolution_symbol": "A/RES/78/237",
+      "followup_reports": [
+        {
+          "symbol": "A/79/254",
+          "title": "Combating sand and dust storms : report of the Secretary-General",
+          "date": "2024-07-29"
+        },
+        {
+          "symbol": "A/79/81",
+          "title": "Developments in the field of information and telecommunications in the context of international security : report of the Secretary-General",
+          "date": "2024-05-21"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.6/78/L.4",
@@ -11421,7 +11529,14 @@
         "A/C.6/78/L.20"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/78/236"
+      "final_resolution_symbol": "A/RES/78/236",
+      "followup_reports": [
+        {
+          "symbol": "A/80/132",
+          "title": "The role of technology in shaping treaty-making practice : report of the Secretary-General",
+          "date": "2025-07-10"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.2/78/L.59",
@@ -12019,7 +12134,14 @@
         "A/C.2/78/L.74"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/78/231"
+      "final_resolution_symbol": "A/RES/78/231",
+      "followup_reports": [
+        {
+          "symbol": "A/79/285",
+          "title": "Follow-up to and implementation of the outcomes of the International Conferences on Financing for Development : report of the Secretary-General",
+          "date": "2024-08-05"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.2/78/L.57",
@@ -12696,7 +12818,29 @@
         "A/C.2/78/L.70"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/78/233"
+      "final_resolution_symbol": "A/RES/78/233",
+      "followup_reports": [
+        {
+          "symbol": "A/79/540",
+          "title": "Food insecurity in the least developed countries : modalities, terms of reference, governance and support structures for the Food Stockholding Mechanism for the Least Developed Countries : report of the Secretary-General",
+          "date": "2024-10-25"
+        },
+        {
+          "symbol": "A/79/288",
+          "title": "Multi-hazard early warning systems in the least developed countries : report of the Secretary-General",
+          "date": "2024-08-05"
+        },
+        {
+          "symbol": "A/79/239",
+          "title": "Work of the Technology Bank for the Least Developed Countries : report of the Secretary-General",
+          "date": "2024-08-05"
+        },
+        {
+          "symbol": "A/79/75",
+          "title": "Follow-up to the 5th United Nations Conference on the Least Developed Countries : report of the Secretary-General",
+          "date": "2024-04-30"
+        }
+      ]
     },
     {
       "draft_resolution_symbol": "A/C.1/78/L.52",
@@ -12934,7 +13078,8 @@
         "A/C.1/78/L.65"
       ],
       "_document_count": 4,
-      "final_resolution_symbol": "A/RES/78/240"
+      "final_resolution_symbol": "A/RES/78/240",
+      "followup_reports": []
     },
     {
       "draft_resolution_symbol": "A/C.3/78/L.43",
@@ -13039,7 +13184,8 @@
         "A/C.3/78/L.70"
       ],
       "_document_count": 1,
-      "final_resolution_symbol": "A/RES/78/222"
+      "final_resolution_symbol": "A/RES/78/222",
+      "followup_reports": []
     }
   ],
   "errors": []

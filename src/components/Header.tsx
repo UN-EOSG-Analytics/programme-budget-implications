@@ -11,8 +11,8 @@ interface Props {
   hideAbout?: boolean;
 }
 
-export const SITE_TITLE = "UN Web App";
-export const SITE_SUBTITLE = "A modern web application for the United Nations";
+export const SITE_TITLE = "Programme Budget Implications";
+export const SITE_SUBTITLE = "UN General Assembly Resolutions";
 
 export function Header({ user, children, entities = [], maxWidth = "7xl", hideAbout = false }: Props) {
   const isLoggedIn = !!user;
@@ -21,7 +21,7 @@ export function Header({ user, children, entities = [], maxWidth = "7xl", hideAb
   return (
     <header className="border-b border-gray-200 bg-white">
       <div className={`mx-auto flex ${widthClass} items-center justify-between px-3 py-4 sm:px-4`}>
-        <Link href={isLoggedIn ? "/" : "/about"} className="flex items-center gap-3 hover:opacity-90">
+        <Link href="/" className="flex items-center gap-3 hover:opacity-90">
           <Image
             src="/images/UN_Logo_Stacked_Colour_English.svg"
             alt="UN Logo"
@@ -37,11 +37,14 @@ export function Header({ user, children, entities = [], maxWidth = "7xl", hideAb
           </div>
         </Link>
         <div className="flex items-center gap-4">
+          {/* About link disabled
           {!hideAbout && (
             <Link href="/about" className="text-sm font-medium text-gray-700 transition-colors hover:text-un-blue">
               About
             </Link>
           )}
+          */}
+          {/* Login disabled
           {isLoggedIn ? (
             <UserMenu email={user.email} entity={user.entity} entities={entities} />
           ) : (
@@ -49,6 +52,7 @@ export function Header({ user, children, entities = [], maxWidth = "7xl", hideAb
               Sign In
             </Link>
           )}
+          */}
           {children}
         </div>
       </div>

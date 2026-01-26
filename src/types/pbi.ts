@@ -93,6 +93,11 @@ export interface PBIResolution {
   extraction_notes: string | null;
   _source_documents: string[];
   _document_count: number;
+  followup_reports: {
+    symbol: string;
+    title: string | null;
+    date: string | null;
+  }[];
 }
 
 export interface PBIExtractionData {

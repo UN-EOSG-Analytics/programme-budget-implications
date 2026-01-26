@@ -11,11 +11,11 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "United Nations",
-  description: "A modern web application for the United Nations.",
+  title: "Programme Budget Implications",
+  description: "UN General Assembly Resolution Budget Implications",
   openGraph: {
-    title: "United Nations",
-    description: "A modern web application for the United Nations.",
+    title: "Programme Budget Implications",
+    description: "UN General Assembly Resolution Budget Implications",
     type: "website",
     locale: "en_US",
   },
