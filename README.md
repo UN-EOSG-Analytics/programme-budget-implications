@@ -1,35 +1,31 @@
-# UN Website Boilerplate (with Auth)
+# Programme Budget Implications Explorer
 
-A Next.js template with UN branding and magic link authentication.
+A web application for exploring UN Programme Budget Implications (PBIs) with structured data extraction.
 
-Based on: https://github.com/kleinlennart/un-website-boilerplate
+## Overview
 
-## Branches
+This application extracts structured data from UN PBI documents and presents it in an interactive web interface. Users can browse resolutions by year, view workflow stages, and explore financial breakdowns.
 
-This template has two variants:
-
-| Branch | Description |
-|--------|-------------|
-| `main` | Static site, no authentication |
-| `template-with-auth` | Adds magic link auth, PostgreSQL integration, entity/document search |
-
-When creating from this template, check "Include all branches" to get both. Then switch if needed:
-
-```bash
-git checkout template-with-auth
-```
+**See [PBI_REPORT.md](PBI_REPORT.md) for detailed background on PBIs and the data schema.**
 
 ## Features
 
-- UN branding (logo, colors, Roboto font)
-- Magic link authentication (configurable email domains via DB)
-- Rate limiting on magic link requests (2 min cooldown)
-- 30-day session duration
-- PostgreSQL session/user storage
-- Configurable database schema per app
-- Entity selection on first login (with "Other" option)
-- Entity change dialog (click entity badge in header)
-- Public landing page (`/about`) + protected dashboard (`/`)
+- Resolutions grouped by year (derived from GA session)
+- Sortable by resolution symbol or final amount
+- Stage badges showing workflow progress (1-4)
+- Detail sidebar with:
+  - Final and draft resolution links
+  - Mandate summary and operative paragraphs
+  - SG follow-up reports
+  - Budget sections table
+  - Workflow stages with per-stage costs
+  - Cost evolution between stages
+
+## Tech Stack
+
+- **Frontend**: Next.js, React, Tailwind CSS, shadcn/ui
+- **Extraction**: Python, OpenAI API (gpt-5-mini), Pydantic
+- **Data**: PostgreSQL (metadata), JSON (extractions)
 
 ## Setup
 
@@ -45,124 +41,195 @@ npm install
 cp .env.template .env.local
 ```
 
-Edit `.env.local`:
+Required variables:
 - `DATABASE_URL` - PostgreSQL connection string
-- `DB_SCHEMA` - Schema for auth tables (e.g. `myapp` → `myapp.users`, `myapp.magic_tokens`)
-- `AUTH_SECRET` - Generate with `openssl rand -hex 32`
-- `SMTP_*` - Mail server for magic links
-- `BASE_URL` - Your app URL (for magic link emails)
+- `AWS_API_URL` - UN Library API endpoint
+- `OPENAI_API_KEY` - For extraction
 
-### 3. Create database tables
-
-Edit `sql/auth_tables.sql` and replace `myapp` with your schema name (must match `DB_SCHEMA`), then:
-
-```bash
-psql $DATABASE_URL -f sql/auth_tables.sql
-```
-
-The schema includes an `allowed_domains` table pre-populated with UN system domains (un.org, undp.org, unicef.org, who.int, etc.). Edit the SQL to remove domains you don't need, or add custom ones:
-
-```sql
--- Add a custom domain
-INSERT INTO myapp.allowed_domains (entity, domain) VALUES
-  ('*', 'example.org'),        -- global: allow for all entities
-  ('PARTNER', 'partner.org');  -- entity-specific
-```
-
-### 4. Run
+### 3. Run the app
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser.
+## Data Pipeline
 
-## Auth Flow
+```
+data/pbis.json (raw metadata from UN Library)
+    ↓
+python/extract_pbi_combined.py (LLM extraction)
+    ↓
+data/pbi_combined_extractions.json (structured data)
+    ↓
+Enriched with final resolution symbols + follow-up reports
+    ↓
+public/data/pbi_extractions.json (frontend data)
+```
 
-1. User visits `/about` (public landing page)
-2. User clicks "Sign In" → `/login`
-3. User enters email, magic link sent (rate limited: 2 min cooldown)
-4. User clicks link → `/verify?token=...`
-5. First login: select entity (combobox with "Other" option); returning users: direct sign-in
-6. Session cookie set (30 days)
-7. Header shows user email, clickable entity badge (to change), and logout
-8. Unauthenticated users accessing protected routes → redirect to `/about`
+## Extraction
 
-## Customization
+### Document Categories
 
-- **Site title/subtitle**: Edit `SITE_TITLE` and `SITE_SUBTITLE` in `src/components/Header.tsx`
-- **Allowed email domains**: Add to `allowed_domains` table in database
-- **Entity list**: Query in `fetchEntities()` in `src/app/api/entities/route.ts`
-- **Document search**: Query in `src/app/api/documents/search/route.ts`
-- **Protected routes**: Edit `PUBLIC_PATHS` in `src/middleware.ts`
-- **Auth schema**: Set `DB_SCHEMA` env var and update `sql/auth_tables.sql`
+**Standard PBIs (extracted):**
+Documents with draft resolution reference in title matching:
+```regex
+A/(?:C\.\d+/)?\d+/L\.\d+(?:/Rev\.\d+)?
+```
+
+**Excluded:**
+- Consolidated statements (A/80/7/Add.27)
+- ICSC/Pension reports (A/80/7/Add.19)
+- ECOSOC documents (E/2024/L.33)
+- Fifth Committee decisions (A/C.5/79/L.22)
+
+### Pre-grouping Documents
+
+Documents are grouped by draft resolution symbol before extraction:
+
+```python
+def extract_draft_resolution(doc):
+    title = doc.get('proper_title', '')
+    match = re.search(r'A/(?:C\.\d+/)?\d+/L\.\d+(?:/Rev\.\d+)?', title)
+    return match.group(0) if match else None
+
+groups = defaultdict(list)
+for doc in pbis:
+    draft_res = extract_draft_resolution(doc)
+    if draft_res:
+        groups[draft_res].append(doc)
+```
+
+### LLM Extraction
+
+Using OpenAI's structured output with Pydantic schema:
+
+```python
+response = client.responses.parse(
+    model="gpt-5-mini",
+    input=[
+        {"role": "system", "content": EXTRACTION_PROMPT},
+        {"role": "user", "content": combined_document_text}
+    ],
+    text_format=PBIResolution  # Pydantic model
+)
+```
+
+### Run Extraction
+
+```bash
+cd python
+uv run extract_pbi_combined.py
+```
+
+## Metadata Linking
+
+### UN Library API
+
+```
+GET {AWS_API_URL}/dev/list
+Parameters:
+  - tag: MARC field to search (e.g., 191, 993__a, 500__a)
+  - query: Search term
+  - limit: Max results
+```
+
+### Key MARC Fields
+
+| Field | Content |
+|-------|---------|
+| `191__a` | Document symbol |
+| `245__a` | Title |
+| `269__a` | Publication date |
+| `500__a` | Notes (including "pursuant to" references) |
+| `993__a` | Related documents |
+| `991__b` | Agenda item number |
+
+### Finding Final Resolutions
+
+```python
+# Search for documents where 993__a contains the draft resolution
+results = search(draft_symbol, tag='993__a')
+# Filter for A/RES/ symbols
+final = next((r for r in results if r['191__a'][0].startswith('A/RES/')), None)
+```
+
+### Finding Follow-up Reports
+
+```python
+# Search notes field for "pursuant to resolution X"
+results = search(res_number, tag='500__a')
+reports = [r for r in results if 'pursuant' in r.get('500__a', [''])[0].lower()]
+```
 
 ## File Structure
 
 ```
 src/
 ├── app/
-│   ├── about/                # Public landing page
-│   ├── api/
-│   │   ├── auth/             # Auth API routes (backup, actions preferred)
-│   │   ├── documents/search/ # Document search
-│   │   └── entities/         # Entity list + fetchEntities()
-│   ├── login/                # Login page + layout
-│   ├── verify/               # Token verification + entity selection
-│   └── page.tsx              # Protected dashboard
+│   └── page.tsx              # Main PBI page
 ├── components/
-│   ├── DocumentSearch.tsx    # Document autocomplete
-│   ├── EntityChangeDialog.tsx # Dialog to change entity
-│   ├── EntityCombobox.tsx    # Entity dropdown with "Other" option
-│   ├── EntitySearch.tsx      # Entity autocomplete (for search)
-│   ├── Footer.tsx            # Site footer
-│   ├── Header.tsx            # Site header with maxWidth, hideAbout props
-│   ├── LoginForm.tsx         # Login form (uses server actions)
-│   ├── UserMenu.tsx          # Email + entity badge + logout
-│   └── VerifyForm.tsx        # Verify form with returning user detection
-├── lib/
-│   ├── actions.ts            # Server actions for auth
-│   ├── auth.ts               # Auth logic (isAllowedDomain, sessions, etc.)
-│   ├── config.ts             # DB_SCHEMA config + table names
-│   ├── db.ts                 # PostgreSQL pool
-│   ├── mail.ts               # Magic link emails
-│   └── utils.ts              # Tailwind cn() helper
+│   ├── ui/sheet.tsx          # Sidebar component
+│   ├── Header.tsx            # Site header
+│   └── Footer.tsx            # Site footer
+├── types/
+│   └── pbi.ts                # TypeScript interfaces
 └── middleware.ts             # Route protection
-sql/
-└── auth_tables.sql           # Database schema (users, tokens, allowed_domains)
+
+python/
+├── data_prep.py              # Fetch metadata from UN Library
+├── extract_pbi_combined.py   # LLM extraction script
+└── util/
+    └── generate_embeddings.py
+
+data/
+├── pbis.json                 # Raw PBI metadata
+└── pbi_combined_extractions.json
+
+public/data/
+└── pbi_extractions.json      # Frontend data
+```
+
+## TypeScript Schema
+
+```typescript
+interface PBIResolution {
+  draft_resolution_symbol: string;
+  final_resolution_symbol: string | null;
+  title: string;
+  session: number;
+  originating_committee: string;
+  mandate_summary: string;
+  operative_paragraphs: OperativeParagraph[];
+  affected_programmes: AffectedProgramme[];
+  stages: StageExtraction[];
+  cost_changes: CostChange[];
+  recurrence: RecurrenceInfo | null;
+  final_approved_cost: number | null;
+  final_approved_posts: number;
+  followup_reports: FollowupReport[];
+}
+
+interface StageExtraction {
+  stage_type: string;  // main_committee_pbi, fifth_committee_pbi, acabq_report, fifth_committee_report
+  document_symbol: string;
+  total_cost: number | null;
+  costs_by_section: SectionCost[];
+  posts: PostRequirement[];
+  recommendation: string | null;
+}
+
+interface SectionCost {
+  section_number: string;
+  section_name: string;
+  costs_by_year: { year: number; amount: number }[];
+}
 ```
 
 ## Maintenance
 
-### Check for issues
 ```bash
 npm audit          # Security vulnerabilities
 npm outdated       # Outdated packages
 npm run lint       # ESLint errors
 npx tsc --noEmit   # TypeScript errors
 ```
-
-### Update packages
-```bash
-npm update                                              # Safe patch/minor updates
-npm install next@latest eslint-config-next@latest       # Update Next.js
-```
-
-### Clean install (if issues occur)
-```bash
-rm -rf node_modules .next && npm install
-```
-
-## Good to know
-
-- use `npx shadcn@latest add <component-name>` when you need to add components.
-
-- https://nextjs.org/docs/app/api-reference/file-conventions/src-folder
-- https://nextjs.org/docs/app/getting-started/project-structure
-
-- The `/public` directory should remain in the root of your project.
-- Config files like `package.json`, `next.config.js` and `tsconfig.json` should remain in the root of your project.
-- `.env.*` files should remain in the root of your project.
-
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Learn Next.js](https://nextjs.org/learn)
