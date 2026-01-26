@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect, useMemo, Fragment } from "react";
-import { ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { ExternalLink } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import type { PBIExtraction, PBIExtractionData } from "@/types/pbi";
+import type { PBIResolution, PBIExtractionData, StageExtraction } from "@/types/pbi";
 
 type SortField = "resolution" | "amount";
 type SortDirection = "asc" | "desc";
@@ -18,122 +18,28 @@ const stageLabels: Record<string, string> = {
   fifth_committee_pbi: "SG → Fifth Committee",
   acabq_report: "ACABQ Report",
   fifth_committee_report: "Fifth Committee Report",
-  fifth_committee_decision: "Fifth Committee Decision",
-  consolidated_statement: "Consolidated Statement",
-  ecosoc_pbi: "ECOSOC PBI",
-  other: "Other",
 };
 
 const stageOrder: Record<string, number> = {
   main_committee_pbi: 1,
   fifth_committee_pbi: 2,
   acabq_report: 3,
-  fifth_committee_decision: 4,
-  fifth_committee_report: 5,
-  consolidated_statement: 10,
-  other: 99,
+  fifth_committee_report: 4,
 };
 
 const workflowStages = ["main_committee_pbi", "fifth_committee_pbi", "acabq_report", "fifth_committee_report"] as const;
 
-interface ResolutionGroup {
-  draft_resolution: string;
-  title: string;
-  stages: PBIExtraction[];
-  final_amount: number | null;
-  total_posts: number;
-  year: number;
-  finalStage: PBIExtraction | null;
-}
-
-interface YearGroup {
-  year: number;
-  resolutions: ResolutionGroup[];
-  total: number;
-}
-
 function CircledNumber({ n, active = true, small = false }: { n: number; active?: boolean; small?: boolean }) {
   const size = small ? "h-4 w-4 text-[10px]" : "h-5 w-5 text-xs";
   return (
-    <span
-      className={`inline-flex items-center justify-center rounded-full font-medium ${size} ${
-        active ? "bg-gray-700 text-white" : "bg-gray-200 text-gray-400"
-      }`}
-    >
+    <span className={`inline-flex items-center justify-center rounded-full font-medium ${size} ${active ? "bg-gray-700 text-white" : "bg-gray-200 text-gray-400"}`}>
       {n}
     </span>
   );
 }
 
-function groupByResolution(pbis: PBIExtraction[]): YearGroup[] {
-  const byResolution = new Map<string, ResolutionGroup>();
-
-  for (const pbi of pbis) {
-    const key = pbi.draft_resolution_symbol || pbi.symbol;
-
-    if (!byResolution.has(key)) {
-      byResolution.set(key, {
-        draft_resolution: key,
-        title: pbi.draft_resolution_title || pbi.mandate_summary?.slice(0, 120) || "",
-        stages: [],
-        final_amount: null,
-        total_posts: 0,
-        year: pbi.year || 2024,
-        finalStage: null,
-      });
-    }
-
-    const group = byResolution.get(key)!;
-    group.stages.push(pbi);
-
-    const currentOrder = stageOrder[pbi.document_stage] || 99;
-    const existingMaxOrder = group.stages
-      .filter((s) => s.total_cost_current_year && s !== pbi)
-      .map((s) => stageOrder[s.document_stage] || 99)
-      .reduce((max, o) => Math.max(max, o), 0);
-    if (pbi.total_cost_current_year && currentOrder >= existingMaxOrder) {
-      group.final_amount = pbi.total_cost_current_year;
-    }
-
-    group.total_posts += pbi.posts.reduce((s, p) => s + p.count, 0);
-
-    if (pbi.draft_resolution_title) {
-      group.title = pbi.draft_resolution_title;
-    }
-  }
-
-  for (const group of byResolution.values()) {
-    group.stages.sort((a, b) => (stageOrder[a.document_stage] || 99) - (stageOrder[b.document_stage] || 99));
-    // Find final stage: prefer fifth_committee_report, then acabq_report, then last available
-    group.finalStage =
-      group.stages.find((s) => s.document_stage === "fifth_committee_report") ||
-      group.stages.find((s) => s.document_stage === "acabq_report") ||
-      group.stages[group.stages.length - 1] ||
-      null;
-  }
-
-  const byYear = new Map<number, YearGroup>();
-  for (const resolution of byResolution.values()) {
-    const year = resolution.year;
-    if (!byYear.has(year)) {
-      byYear.set(year, { year, resolutions: [], total: 0 });
-    }
-    const yearGroup = byYear.get(year)!;
-    yearGroup.resolutions.push(resolution);
-    yearGroup.total += resolution.final_amount || 0;
-  }
-
-  return [...byYear.values()]
-    .sort((a, b) => b.year - a.year)
-    .map((yg) => ({
-      ...yg,
-      resolutions: yg.resolutions.sort((a, b) => a.draft_resolution.localeCompare(b.draft_resolution)),
-    }));
-}
-
-function StageBadges({ stages }: { stages: PBIExtraction[] }) {
-  const present = new Set(stages.map((s) => s.document_stage));
-
+function StageBadges({ stages }: { stages: StageExtraction[] }) {
+  const present = new Set(stages.map((s) => s.stage_type));
   return (
     <div className="flex gap-1">
       {workflowStages.map((stage, idx) => (
@@ -143,60 +49,35 @@ function StageBadges({ stages }: { stages: PBIExtraction[] }) {
   );
 }
 
-function FinalStageSummary({ pbi }: { pbi: PBIExtraction }) {
-  const postCount = pbi.posts.reduce((s, p) => s + p.count, 0);
-  const hasCostsBySection = pbi.costs_by_section.length > 0;
-  const hasPosts = pbi.posts.length > 0;
-  const years = hasCostsBySection ? pbi.costs_by_section[0]?.costs_by_year.map((c) => c.year) || [] : [];
+function getYear(session: number): number {
+  return session + 1945;
+}
 
-  if (!hasCostsBySection && !hasPosts) return null;
+interface YearGroup {
+  year: number;
+  resolutions: PBIResolution[];
+  total: number;
+}
 
-  return (
-    <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-      {hasCostsBySection && (
-        <div className="rounded border bg-white p-3">
-          <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Costs by Section</div>
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b text-gray-500">
-                <th className="py-1 text-left">Section</th>
-                {years.map((y) => (
-                  <th key={y} className="py-1 text-right">{y}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {pbi.costs_by_section.map((cs, i) => (
-                <tr key={i} className="border-b last:border-0">
-                  <td className="py-1 font-mono">{cs.section_number}</td>
-                  {cs.costs_by_year.map((cy) => (
-                    <td key={cy.year} className="py-1 text-right">{cy.amount > 0 ? formatAmount(cy.amount) : "—"}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {hasPosts && (
-        <div className="rounded border bg-white p-3">
-          <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Staff Posts ({postCount})</div>
-          <table className="w-full text-xs">
-            <tbody>
-              {pbi.posts.map((post, i) => (
-                <tr key={i} className="border-b last:border-0">
-                  <td className="py-1 w-8">{post.count}×</td>
-                  <td className="py-1 font-mono w-12">{post.grade || "—"}</td>
-                  <td className="py-1 text-gray-600">{post.title || "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
+function groupByYear(resolutions: PBIResolution[]): YearGroup[] {
+  const byYear = new Map<number, YearGroup>();
+  
+  for (const res of resolutions) {
+    const year = getYear(res.session);
+    if (!byYear.has(year)) {
+      byYear.set(year, { year, resolutions: [], total: 0 });
+    }
+    const group = byYear.get(year)!;
+    group.resolutions.push(res);
+    group.total += res.final_approved_cost || 0;
+  }
+  
+  return [...byYear.values()]
+    .sort((a, b) => b.year - a.year)
+    .map((yg) => ({
+      ...yg,
+      resolutions: yg.resolutions.sort((a, b) => a.draft_resolution_symbol.localeCompare(b.draft_resolution_symbol)),
+    }));
 }
 
 function YearTable({
@@ -204,26 +85,22 @@ function YearTable({
   sortField,
   sortDirection,
   onSort,
-  expandedRows,
-  toggleRow,
-  onSelectStage,
+  onSelectResolution,
   selectedSymbol,
 }: {
   group: YearGroup;
   sortField: SortField;
   sortDirection: SortDirection;
   onSort: (field: SortField) => void;
-  expandedRows: Set<string>;
-  toggleRow: (key: string) => void;
-  onSelectStage: (pbi: PBIExtraction) => void;
+  onSelectResolution: (res: PBIResolution) => void;
   selectedSymbol: string | null;
 }) {
   const sortedResolutions = useMemo(() => {
     const sorted = [...group.resolutions];
     if (sortField === "resolution") {
-      sorted.sort((a, b) => a.draft_resolution.localeCompare(b.draft_resolution));
+      sorted.sort((a, b) => a.draft_resolution_symbol.localeCompare(b.draft_resolution_symbol));
     } else {
-      sorted.sort((a, b) => (b.final_amount || 0) - (a.final_amount || 0));
+      sorted.sort((a, b) => (b.final_approved_cost || 0) - (a.final_approved_cost || 0));
     }
     if (sortDirection === "asc") sorted.reverse();
     return sorted;
@@ -250,91 +127,34 @@ function YearTable({
       <table className="w-full">
         <thead className="border-b bg-gray-50">
           <tr>
-            <th className="w-8 px-4 py-2"></th>
             <SortTh field="resolution">Draft Resolution</SortTh>
             <th className="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Stages</th>
             <th className="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Title</th>
-            <SortTh field="amount" align="right">Amount</SortTh>
+            <SortTh field="amount" align="right">Final Amount</SortTh>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200">
           {sortedResolutions.map((res) => {
-            const isExpanded = expandedRows.has(res.draft_resolution);
+            const isSelected = selectedSymbol === res.draft_resolution_symbol;
             return (
-              <Fragment key={res.draft_resolution}>
-                <tr className="hover:bg-gray-50">
-                  <td className="cursor-pointer px-4 py-3" onClick={() => toggleRow(res.draft_resolution)}>
-                    {isExpanded ? <ChevronDown className="h-4 w-4 text-gray-400" /> : <ChevronRight className="h-4 w-4 text-gray-400" />}
-                  </td>
-                  <td className="cursor-pointer px-4 py-3" onClick={() => toggleRow(res.draft_resolution)}>
-                    <a
-                      href={`https://documents.un.org/doc/undoc/gen/${res.draft_resolution.replace(/\//g, "_")}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-sm text-un-blue hover:underline"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {res.draft_resolution}
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  </td>
-                  <td className="cursor-pointer px-4 py-3" onClick={() => toggleRow(res.draft_resolution)}>
-                    <StageBadges stages={res.stages} />
-                  </td>
-                  <td className="max-w-md cursor-pointer truncate px-4 py-3 text-sm text-gray-700" onClick={() => toggleRow(res.draft_resolution)}>
-                    {res.title || "—"}
-                  </td>
-                  <td className="cursor-pointer px-4 py-3 text-right text-sm font-medium" onClick={() => toggleRow(res.draft_resolution)}>
-                    {formatAmount(res.final_amount)}
-                  </td>
-                </tr>
-
-                {isExpanded && (
-                  <tr>
-                    <td colSpan={5} className="bg-gray-100 px-4 py-4">
-                      <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Workflow Stages</div>
-                      <div className="overflow-hidden rounded border bg-white">
-                        <table className="w-full text-sm">
-                          <tbody className="divide-y divide-gray-200">
-                            {res.stages.map((stage, idx) => {
-                              const isSelected = selectedSymbol === stage._source_symbol;
-                              const postCount = stage.posts.reduce((s, p) => s + p.count, 0);
-                              return (
-                                <tr
-                                  key={idx}
-                                  className={`cursor-pointer ${isSelected ? "bg-blue-50" : "hover:bg-gray-50"}`}
-                                  onClick={() => onSelectStage(stage)}
-                                >
-                                  <td className="w-8 px-3 py-2">
-                                    <CircledNumber n={idx + 1} />
-                                  </td>
-                                  <td className="w-48 px-3 py-2 text-gray-600">{stageLabels[stage.document_stage] || stage.document_stage}</td>
-                                  <td className="px-3 py-2">
-                                    <a
-                                      href={`https://documents.un.org/doc/undoc/gen/${stage.symbol.replace(/\//g, "_")}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 font-mono text-xs text-un-blue hover:underline"
-                                      onClick={(e) => e.stopPropagation()}
-                                    >
-                                      {stage.symbol}
-                                      <ExternalLink className="h-3 w-3" />
-                                    </a>
-                                  </td>
-                                  <td className="px-3 py-2 text-xs text-gray-500">{postCount > 0 && `${postCount} posts`}</td>
-                                  <td className="px-3 py-2 text-right font-medium">{formatAmount(stage.total_cost_current_year)}</td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
-
-                      {res.finalStage && <FinalStageSummary pbi={res.finalStage} />}
-                    </td>
-                  </tr>
-                )}
-              </Fragment>
+              <tr
+                key={res.draft_resolution_symbol}
+                className={`cursor-pointer ${isSelected ? "bg-blue-50" : "hover:bg-gray-50"}`}
+                onClick={() => onSelectResolution(res)}
+              >
+                <td className="px-4 py-3">
+                  <span className="font-mono text-sm">{res.draft_resolution_symbol}</span>
+                </td>
+                <td className="px-4 py-3">
+                  <StageBadges stages={res.stages} />
+                </td>
+                <td className="max-w-md truncate px-4 py-3 text-sm text-gray-700">
+                  {res.title || "—"}
+                </td>
+                <td className="px-4 py-3 text-right text-sm font-medium">
+                  {formatAmount(res.final_approved_cost)}
+                </td>
+              </tr>
             );
           })}
         </tbody>
@@ -343,67 +163,167 @@ function YearTable({
   );
 }
 
-function DetailContent({ pbi }: { pbi: PBIExtraction }) {
-  const postCount = pbi.posts.reduce((s, p) => s + p.count, 0);
-
+function DetailContent({ resolution }: { resolution: PBIResolution }) {
+  const sortedStages = [...resolution.stages].sort((a, b) => (stageOrder[a.stage_type] || 99) - (stageOrder[b.stage_type] || 99));
+  
   return (
-    <div className="space-y-5 p-4">
-      {pbi.total_cost_current_year && (
-        <div className="rounded border bg-gray-50 p-4">
-          <p className="text-xs text-gray-500">Total Cost</p>
-          <p className="text-2xl font-bold">{formatAmount(pbi.total_cost_current_year)}</p>
-          {pbi.total_cost_all_years && pbi.total_cost_all_years !== pbi.total_cost_current_year && (
-            <p className="text-sm text-gray-600">All years: {formatAmount(pbi.total_cost_all_years)}</p>
-          )}
+    <div className="space-y-6 p-4">
+      {/* Draft Resolution Link */}
+      <a
+        href={`https://undocs.org/en/${resolution.draft_resolution_symbol}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center justify-between rounded border bg-un-blue/5 p-3 text-un-blue hover:bg-un-blue/10"
+      >
+        <div>
+          <p className="text-xs text-gray-500">Draft Resolution</p>
+          <p className="font-mono font-medium">{resolution.draft_resolution_symbol}</p>
         </div>
-      )}
+        <ExternalLink className="h-4 w-4" />
+      </a>
 
-      <div>
-        {pbi.draft_resolution_title && <h3 className="mb-1 font-medium">{pbi.draft_resolution_title}</h3>}
-        <p className="text-sm text-gray-600">{pbi.mandate_summary}</p>
+      {/* Summary */}
+      <div className="rounded border bg-gray-50 p-4">
+        <p className="text-xs text-gray-500">Final Approved</p>
+        <p className="text-2xl font-bold">{formatAmount(resolution.final_approved_cost)}</p>
+        <p className="text-sm text-gray-600">{resolution.final_approved_posts} posts</p>
       </div>
 
-      {pbi.operative_paragraphs.length > 0 && (
+      {/* Title & Mandate */}
+      <div>
+        <h3 className="mb-1 font-medium">{resolution.title}</h3>
+        <p className="text-sm text-gray-600">{resolution.mandate_summary}</p>
+      </div>
+
+      {/* Workflow Stages */}
+      <div>
+        <h4 className="mb-2 text-sm font-semibold">Workflow Stages</h4>
+        <div className="space-y-3">
+          {sortedStages.map((stage, idx) => {
+            const postCount = stage.posts.reduce((s, p) => s + p.count, 0);
+            const years = stage.costs_by_section.length > 0
+              ? [...new Set(stage.costs_by_section.flatMap(cs => cs.costs_by_year.map(c => c.year)))].sort()
+              : [];
+            
+            return (
+              <div key={idx} className="rounded border bg-white">
+                <div className="flex items-center justify-between border-b bg-gray-50 px-3 py-2">
+                  <div className="flex items-center gap-2">
+                    <CircledNumber n={idx + 1} />
+                    <span className="text-sm font-medium">{stageLabels[stage.stage_type]}</span>
+                  </div>
+                  <a
+                    href={`https://undocs.org/en/${stage.document_symbol}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-xs text-un-blue hover:underline"
+                  >
+                    {stage.document_symbol}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+                
+                <div className="p-3 text-sm">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-gray-500">Total</span>
+                    <span className="font-medium">{formatAmount(stage.total_cost)}</span>
+                  </div>
+                  
+                  {stage.costs_by_section.length > 0 && (
+                    <div className="mb-3">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="border-b text-gray-500">
+                            <th className="py-1 text-left">Section</th>
+                            {years.map(y => <th key={y} className="py-1 text-right">{y}</th>)}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {stage.costs_by_section.map((cs, i) => (
+                            <tr key={i} className="border-b last:border-0">
+                              <td className="py-1 font-mono">{cs.section_number}</td>
+                              {years.map(y => {
+                                const cost = cs.costs_by_year.find(c => c.year === y);
+                                return <td key={y} className="py-1 text-right">{cost && cost.amount > 0 ? formatAmount(cost.amount) : "—"}</td>;
+                              })}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  
+                  {postCount > 0 && (
+                    <div className="text-xs">
+                      <span className="text-gray-500">Posts: </span>
+                      {stage.posts.map((p, i) => (
+                        <span key={i} className="mr-2">{p.count}× {p.grade || "ungraded"}</span>
+                      ))}
+                    </div>
+                  )}
+                  
+                  {stage.recommendation && (
+                    <p className="mt-2 text-xs text-gray-600"><span className="font-medium">Recommendation:</span> {stage.recommendation}</p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Cost Changes */}
+      {resolution.cost_changes.length > 0 && (
+        <div>
+          <h4 className="mb-2 text-sm font-semibold">Cost Evolution</h4>
+          {resolution.cost_changes.map((cc, i) => (
+            <div key={i} className="mb-2 rounded bg-gray-50 p-2 text-sm">
+              <div className="flex items-center gap-2">
+                <span className={cc.amount_change < 0 ? "font-medium text-green-600" : "font-medium text-red-600"}>
+                  {cc.amount_change < 0 ? "−" : "+"}{formatAmount(Math.abs(cc.amount_change))}
+                </span>
+                <span className="text-gray-500">{stageLabels[cc.from_stage]?.split("→")[0]} → {stageLabels[cc.to_stage]?.split("→")[0]}</span>
+              </div>
+              {cc.reason && <p className="mt-1 text-xs text-gray-500">{cc.reason}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Operative Paragraphs */}
+      {resolution.operative_paragraphs.length > 0 && (
         <div>
           <h4 className="mb-2 text-sm font-semibold">Operative Paragraphs</h4>
-          {pbi.operative_paragraphs.map((op, i) => (
-            <p key={i} className="mb-1 text-sm text-gray-600">
-              <span className="font-medium">§{op.number}</span> {op.action_verb}: {op.summary}
-            </p>
-          ))}
+          {resolution.operative_paragraphs.map((op, i) => {
+            const [firstWord, ...rest] = op.summary.split(" ");
+            return (
+              <p key={i} className="mb-1 text-sm text-gray-600">
+                <span className="font-medium">§{op.number}</span>{" "}
+                <span className="font-medium">{firstWord}</span> {rest.join(" ")}
+              </p>
+            );
+          })}
         </div>
       )}
 
-      {pbi.affected_programmes.length > 0 && (
+      {/* Affected Programmes */}
+      {resolution.affected_programmes.length > 0 && (
         <div>
           <h4 className="mb-2 text-sm font-semibold">Budget Sections</h4>
-          {pbi.affected_programmes.map((ap, i) => (
-            <p key={i} className="text-sm text-gray-600">
-              §{ap.section_number} {ap.section_name}
-            </p>
-          ))}
-        </div>
-      )}
-
-      {pbi.costs_by_section.length > 0 && (
-        <div>
-          <h4 className="mb-2 text-sm font-semibold">Costs by Section</h4>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left text-xs text-gray-500">
-                <th className="py-1">Section</th>
-                {pbi.costs_by_section[0]?.costs_by_year.map((cy) => (
-                  <th key={cy.year} className="py-1 text-right">{cy.year}</th>
-                ))}
+                <th className="py-1 w-16">Section</th>
+                <th className="py-1">Name</th>
+                <th className="py-1">Entity</th>
               </tr>
             </thead>
             <tbody>
-              {pbi.costs_by_section.map((cs, i) => (
-                <tr key={i} className="border-b">
-                  <td className="py-1 font-mono text-xs">{cs.section_number}</td>
-                  {cs.costs_by_year.map((cy) => (
-                    <td key={cy.year} className="py-1 text-right text-xs">{cy.amount > 0 ? formatAmount(cy.amount) : "—"}</td>
-                  ))}
+              {resolution.affected_programmes.map((ap, i) => (
+                <tr key={i} className="border-b last:border-0">
+                  <td className="py-1 font-mono">{ap.section_number}</td>
+                  <td className="py-1 text-gray-700">{ap.section_name}</td>
+                  <td className="py-1 text-gray-500">{ap.implementing_entity || "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -411,56 +331,45 @@ function DetailContent({ pbi }: { pbi: PBIExtraction }) {
         </div>
       )}
 
-      {pbi.posts.length > 0 && (
-        <div>
-          <h4 className="mb-2 text-sm font-semibold">Staff Posts ({postCount})</h4>
-          <table className="w-full text-sm">
-            <tbody>
-              {pbi.posts.map((post, i) => (
-                <tr key={i} className="border-b">
-                  <td className="py-1">{post.count}×</td>
-                  <td className="py-1 font-mono">{post.grade || "—"}</td>
-                  <td className="py-1">{post.title || "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {pbi.recurrence && (
+      {/* Recurrence */}
+      {resolution.recurrence && (
         <div>
           <h4 className="mb-1 text-sm font-semibold">Recurrence</h4>
           <p className="text-sm text-gray-600">
-            {pbi.recurrence.recurrence_type.replace(/_/g, " ")}
-            {pbi.recurrence.start_year && ` (${pbi.recurrence.start_year}${pbi.recurrence.end_year ? `–${pbi.recurrence.end_year}` : "+"})`}
+            {resolution.recurrence.recurrence_type.replace(/_/g, " ")}
+            {resolution.recurrence.start_year && ` (${resolution.recurrence.start_year}${resolution.recurrence.end_year ? `–${resolution.recurrence.end_year}` : "+"})`}
+            {resolution.recurrence.has_sunset_clause && " — has sunset clause"}
           </p>
         </div>
       )}
 
-      {pbi.absorption && (
-        <div>
-          <h4 className="mb-1 text-sm font-semibold">Funding</h4>
-          <p className="text-sm text-gray-600">
-            {pbi.absorption.can_absorb ? "Can absorb" : "Cannot absorb"} — {pbi.absorption.funding_mechanism.replace(/_/g, " ")}
-          </p>
+      {/* Source Documents */}
+      <div>
+        <h4 className="mb-2 text-sm font-semibold">Source Documents ({resolution._document_count})</h4>
+        <div className="flex flex-wrap gap-1">
+          {resolution._source_documents.map((sym) => (
+            <a
+              key={sym}
+              href={`https://undocs.org/en/${sym}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded bg-gray-100 px-2 py-1 font-mono text-xs text-un-blue hover:underline"
+            >
+              {sym}
+            </a>
+          ))}
         </div>
-      )}
-
-      {pbi.extraction_notes && (
-        <div className="rounded bg-gray-50 p-3 text-xs text-gray-500">{pbi.extraction_notes}</div>
-      )}
+      </div>
     </div>
   );
 }
 
 export default function PBIPage() {
-  const [data, setData] = useState<PBIExtraction[]>([]);
+  const [data, setData] = useState<PBIResolution[]>([]);
   const [loading, setLoading] = useState(true);
   const [sortField, setSortField] = useState<SortField>("resolution");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
-  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
-  const [selectedPBI, setSelectedPBI] = useState<PBIExtraction | null>(null);
+  const [selectedResolution, setSelectedResolution] = useState<PBIResolution | null>(null);
 
   useEffect(() => {
     fetch("/data/pbi_extractions.json")
@@ -484,18 +393,9 @@ export default function PBIPage() {
     }
   };
 
-  const toggleRow = (key: string) => {
-    setExpandedRows((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-  };
-
-  const yearGroups = useMemo(() => groupByResolution(data), [data]);
+  const yearGroups = useMemo(() => groupByYear(data), [data]);
   const totalCost = yearGroups.reduce((sum, yg) => sum + yg.total, 0);
-  const totalResolutions = yearGroups.reduce((sum, yg) => sum + yg.resolutions.length, 0);
+  const totalPosts = data.reduce((sum, r) => sum + r.final_approved_posts, 0);
 
   if (loading) {
     return (
@@ -517,7 +417,7 @@ export default function PBIPage() {
           <div>
             <h1 className="text-2xl font-bold">Programme Budget Implications</h1>
             <p className="text-sm text-gray-500">
-              {totalResolutions} resolutions · {data.length} documents · {formatAmount(totalCost)} total
+              {data.length} resolutions · {formatAmount(totalCost)} total · {totalPosts} posts
             </p>
           </div>
 
@@ -529,10 +429,8 @@ export default function PBIPage() {
                 sortField={sortField}
                 sortDirection={sortDirection}
                 onSort={handleSort}
-                expandedRows={expandedRows}
-                toggleRow={toggleRow}
-                onSelectStage={setSelectedPBI}
-                selectedSymbol={selectedPBI?._source_symbol || null}
+                onSelectResolution={setSelectedResolution}
+                selectedSymbol={selectedResolution?.draft_resolution_symbol || null}
               />
             ))}
           </div>
@@ -540,15 +438,15 @@ export default function PBIPage() {
       </main>
       <Footer />
 
-      <Sheet open={!!selectedPBI} onOpenChange={(open) => !open && setSelectedPBI(null)}>
-        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
-          {selectedPBI && (
+      <Sheet open={!!selectedResolution} onOpenChange={(open) => !open && setSelectedResolution(null)}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
+          {selectedResolution && (
             <>
               <SheetHeader className="px-4 pt-4">
-                <SheetTitle className="font-mono">{selectedPBI.symbol}</SheetTitle>
-                <SheetDescription>{stageLabels[selectedPBI.document_stage]}</SheetDescription>
+                <SheetTitle className="font-mono">{selectedResolution.draft_resolution_symbol}</SheetTitle>
+                <SheetDescription>{selectedResolution.originating_committee} Committee · Session {selectedResolution.session}</SheetDescription>
               </SheetHeader>
-              <DetailContent pbi={selectedPBI} />
+              <DetailContent resolution={selectedResolution} />
             </>
           )}
         </SheetContent>

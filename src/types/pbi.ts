@@ -1,14 +1,15 @@
+// PBI Combined Extraction Types - Resolution-level with embedded stages
+
 export interface OperativeParagraph {
   number: number;
-  action_verb: string;
+  action_verb: string;  // deprecated - use first word of summary
   summary: string;
 }
 
 export interface AffectedProgramme {
-  programme_number: number | null;
-  programme_name: string | null;
   section_number: string;
   section_name: string;
+  programme_number: number | null;
   implementing_entity: string | null;
 }
 
@@ -17,11 +18,10 @@ export interface CostByYear {
   amount: number;
 }
 
-export interface CostBySection {
+export interface SectionCost {
   section_number: string;
   section_name: string;
   costs_by_year: CostByYear[];
-  total: number | null;
 }
 
 export interface CostComponent {
@@ -37,8 +37,6 @@ export interface PostRequirement {
   post_type: string;
   section_number: string | null;
   duty_station: string | null;
-  effective_date: string | null;
-  end_date: string | null;
 }
 
 export interface RecurrenceInfo {
@@ -52,45 +50,56 @@ export interface RecurrenceInfo {
 export interface AbsorptionInfo {
   can_absorb: boolean;
   funding_mechanism: string;
-  absorption_statement: string | null;
+  statement: string | null;
 }
 
-export interface PBIExtraction {
-  symbol: string;
-  session: number | null;
-  year: number | null;
-  document_stage: string;
-  originating_committee: string | null;
-  draft_resolution_symbol: string | null;
-  draft_resolution_title: string | null;
-  substantive_agenda_item_number: string | null;
-  substantive_agenda_item_title: string | null;
-  budget_agenda_item_number: string | null;
+export interface StageExtraction {
+  stage_type: string;
+  document_symbol: string;
+  total_cost: number | null;
+  costs_by_section: SectionCost[];
+  cost_components: CostComponent[];
+  staff_assessment: number | null;
+  posts: PostRequirement[];
+  recommendation: string | null;
+  decision: string | null;
+  absorption: AbsorptionInfo | null;
+}
+
+export interface CostChange {
+  from_stage: string;
+  to_stage: string;
+  amount_change: number;
+  reason: string | null;
+}
+
+export interface PBIResolution {
+  draft_resolution_symbol: string;
+  title: string;
+  session: number;
+  originating_committee: string;
+  substantive_agenda_item: string | null;
+  budget_agenda_item: string | null;
   operative_paragraphs: OperativeParagraph[];
   mandate_summary: string;
   affected_programmes: AffectedProgramme[];
-  total_cost_current_year: number | null;
-  total_cost_all_years: number | null;
-  costs_by_section: CostBySection[];
-  cost_components: CostComponent[];
-  staff_assessment_amount: number | null;
-  posts: PostRequirement[];
   recurrence: RecurrenceInfo | null;
-  absorption: AbsorptionInfo | null;
+  stages: StageExtraction[];
+  cost_changes: CostChange[];
+  final_approved_cost: number | null;
+  final_approved_posts: number;
   extraction_confidence: string;
   extraction_notes: string | null;
-  _source_symbol: string;
-  _original_metadata?: {
-    proper_title: string | null;
-    agenda_item_number: string[] | null;
-    agenda_item_title: string[] | null;
-  };
+  _source_documents: string[];
+  _document_count: number;
 }
 
 export interface PBIExtractionData {
   extraction_version: number;
-  total_processed: number;
-  successful: number;
-  errors: number;
-  results: PBIExtraction[];
+  schema: string;
+  sessions: number[];
+  total_resolutions: number;
+  total_errors: number;
+  results: PBIResolution[];
+  errors: { draft_resolution: string; error: string }[];
 }
