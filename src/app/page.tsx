@@ -1,11 +1,28 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Sparkles } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { PBIResolution, PBIExtractionData, StageExtraction } from "@/types/pbi";
+
+function AiText({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span className={`inline ${className}`}>
+      {children}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Sparkles className="ml-1 inline h-3 w-3 text-gray-300 hover:text-gray-400" />
+        </TooltipTrigger>
+        <TooltipContent side="top" className="max-w-xs text-xs">
+          AI-generated summary based on document content
+        </TooltipContent>
+      </Tooltip>
+    </span>
+  );
+}
 
 type SortField = "resolution" | "amount";
 type SortDirection = "asc" | "desc";
@@ -200,7 +217,9 @@ function DetailContent({ resolution }: { resolution: PBIResolution }) {
       {/* Title & Summary */}
       <div>
         <h3 className="mb-1 font-medium">{resolution.title}</h3>
-        <p className="text-sm text-gray-600">{resolution.mandate_summary}</p>
+        <p className="text-sm text-gray-600">
+          <AiText>{resolution.mandate_summary}</AiText>
+        </p>
       </div>
 
       {/* Operative Paragraphs */}
@@ -347,7 +366,7 @@ function DetailContent({ resolution }: { resolution: PBIResolution }) {
                   )}
                   
                   {stage.recommendation && (
-                    <p className="mt-2 text-xs text-gray-600"><span className="font-medium">Recommendation:</span> {stage.recommendation}</p>
+                    <p className="mt-2 text-xs text-gray-600"><span className="font-medium">Recommendation:</span> <AiText>{stage.recommendation}</AiText></p>
                   )}
                 </div>
               </div>
@@ -368,7 +387,7 @@ function DetailContent({ resolution }: { resolution: PBIResolution }) {
                 </span>
                 <span className="text-gray-500">{stageLabels[cc.from_stage]?.split("→")[0]} → {stageLabels[cc.to_stage]?.split("→")[0]}</span>
               </div>
-              {cc.reason && <p className="mt-1 text-xs text-gray-500">{cc.reason}</p>}
+              {cc.reason && <p className="mt-1 text-xs text-gray-500"><AiText>{cc.reason}</AiText></p>}
             </div>
           ))}
         </div>
@@ -442,40 +461,42 @@ export default function PBIPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-      <main className="flex-1 bg-gray-100 p-6">
-        <div className="mx-auto max-w-6xl space-y-6">
-          <div className="space-y-6">
-            {yearGroups.map((group) => (
-              <YearTable
-                key={group.year}
-                group={group}
-                sortField={sortField}
-                sortDirection={sortDirection}
-                onSort={handleSort}
-                onSelectResolution={setSelectedResolution}
-                selectedSymbol={selectedResolution?.draft_resolution_symbol || null}
-              />
-            ))}
+    <TooltipProvider>
+      <div className="flex min-h-screen flex-col">
+        <Header />
+        <main className="flex-1 bg-gray-100 p-6">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <div className="space-y-6">
+              {yearGroups.map((group) => (
+                <YearTable
+                  key={group.year}
+                  group={group}
+                  sortField={sortField}
+                  sortDirection={sortDirection}
+                  onSort={handleSort}
+                  onSelectResolution={setSelectedResolution}
+                  selectedSymbol={selectedResolution?.draft_resolution_symbol || null}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      </main>
-      <Footer />
+        </main>
+        <Footer />
 
-      <Sheet open={!!selectedResolution} onOpenChange={(open) => !open && setSelectedResolution(null)}>
-        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
-          {selectedResolution && (
-            <>
-              <SheetHeader className="px-4 pt-4">
-                <SheetTitle className="font-mono">{selectedResolution.draft_resolution_symbol}</SheetTitle>
-                <SheetDescription>{selectedResolution.originating_committee} Committee · Session {selectedResolution.session}</SheetDescription>
+        <Sheet open={!!selectedResolution} onOpenChange={(open) => !open && setSelectedResolution(null)}>
+          <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
+            {selectedResolution && (
+              <>
+                <SheetHeader className="px-4 pt-4">
+                  <SheetTitle className="font-mono">{selectedResolution.draft_resolution_symbol}</SheetTitle>
+                  <SheetDescription>{selectedResolution.originating_committee} Committee · Session {selectedResolution.session}</SheetDescription>
               </SheetHeader>
               <DetailContent resolution={selectedResolution} />
             </>
           )}
         </SheetContent>
       </Sheet>
-    </div>
+      </div>
+    </TooltipProvider>
   );
 }

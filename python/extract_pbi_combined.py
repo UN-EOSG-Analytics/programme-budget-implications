@@ -36,7 +36,7 @@ rate_limiter = aiolimiter.AsyncLimiter(50, 60)
 class OperativeParagraph(BaseModel):
     number: int = Field(description="Paragraph number")
     action_verb: str = Field(description="Action verb (first word): Decides, Requests, etc.")
-    summary: str = Field(description="Full sentence starting with the action verb, e.g. 'Requests the Secretary-General to...'")
+    summary: str = Field(description="VERBATIM text from document starting with the action verb. Copy exactly as written, e.g. 'Requests the Secretary-General to submit a report...'. Do NOT paraphrase or summarize.")
 
 
 class AffectedProgramme(BaseModel):
@@ -223,9 +223,14 @@ Costs often DECREASE through stages as ACABQ recommends efficiencies. This is no
 ## Extraction Guidelines
 
 ### Resolution-Level (extract once, from any/all documents):
-- Title, mandate summary, operative paragraphs
+- Title, mandate summary (AI-generated plain language summary), operative paragraphs
 - Affected budget sections/programmes
 - Recurrence pattern (one-time vs ongoing)
+
+### Operative Paragraphs (IMPORTANT):
+- Copy the operative paragraph text VERBATIM from the document
+- The documents contain the Secretary-General's summary of the relevant OPs - extract that text exactly as written
+- Do NOT paraphrase, condense, or rewrite - copy the exact wording
 
 ### Stage-Level (extract separately for each stage):
 - Total cost stated at that stage
