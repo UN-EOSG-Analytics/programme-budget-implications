@@ -163,3 +163,12 @@ body {
 body::-webkit-scrollbar {
   display: none;
 }
+
+/* Utility to hide scrollbar while keeping scroll functionality */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

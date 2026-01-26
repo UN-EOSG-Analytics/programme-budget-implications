@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { ExternalLink, Sparkles } from "lucide-react";
+import { ExternalLink, FileText, Sparkles } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -62,6 +62,26 @@ function StageBadges({ stages }: { stages: StageExtraction[] }) {
       {workflowStages.map((stage, idx) => (
         <CircledNumber key={stage} n={idx + 1} active={present.has(stage)} small />
       ))}
+    </div>
+  );
+}
+
+function SectionBadges({ sections }: { sections: { section_number: string }[] }) {
+  const unique = [...new Set(sections.map((s) => s.section_number))].sort((a, b) => {
+    const numA = parseInt(a) || 999;
+    const numB = parseInt(b) || 999;
+    return numA - numB;
+  });
+  return (
+    <div className="relative max-w-24">
+      <div className="flex gap-1 overflow-x-auto scrollbar-none">
+        {unique.map((s) => (
+          <span key={s} className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[10px] text-gray-600">
+            {s}
+          </span>
+        ))}
+      </div>
+      <div className="pointer-events-none absolute right-0 top-0 h-full w-4 bg-gradient-to-l from-white to-transparent" />
     </div>
   );
 }
@@ -142,11 +162,12 @@ function YearTable({
         </span>
       </div>
       <div className="overflow-x-auto">
-      <table className="w-full min-w-[600px]">
+      <table className="w-full min-w-[700px]">
         <thead className="border-b bg-gray-50">
           <tr>
             <SortTh field="resolution">Resolution</SortTh>
             <th className="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Stages</th>
+            <th className="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Sections</th>
             <th className="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Title</th>
             <SortTh field="amount" align="right">Final Amount</SortTh>
           </tr>
@@ -161,14 +182,19 @@ function YearTable({
                 className={`cursor-pointer ${isSelected ? "bg-blue-50" : "hover:bg-gray-50"}`}
                 onClick={() => onSelectResolution(res)}
               >
-                <td className="px-4 py-3">
-                  <span className="font-mono text-sm">{displaySymbol}</span>
-                  {!res.final_resolution_symbol && <span className="ml-1 text-xs text-gray-400">(draft)</span>}
+                <td className="whitespace-nowrap px-4 py-3">
+                  <span className={`font-mono text-xs ${res.final_resolution_symbol ? "text-gray-900" : "text-gray-400"}`}>{displaySymbol}</span>
                 </td>
                 <td className="px-4 py-3">
-                  <StageBadges stages={res.stages} />
+                  <div className="flex items-center gap-2">
+                    <StageBadges stages={res.stages} />
+                    {res.followup_reports?.length > 0 && <FileText className="h-4 w-4 text-gray-400" />}
+                  </div>
                 </td>
-                <td className="max-w-md truncate px-4 py-3 text-sm text-gray-700">
+                <td className="px-4 py-3">
+                  <SectionBadges sections={res.affected_programmes} />
+                </td>
+                <td className="max-w-xs truncate px-4 py-3 text-sm text-gray-700">
                   {res.title || "—"}
                 </td>
                 <td className="px-4 py-3 text-right text-sm font-medium">
