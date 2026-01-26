@@ -402,5 +402,5 @@ if __name__ == "__main__":
     data_path = Path("data/pbis.json")
     output_path = Path("data/pbi_combined_extractions.json")
     
-    # Extract sessions 78, 79, 80 (2023-2025)
-    asyncio.run(run_extraction(data_path, output_path, sessions=[78, 79, 80]))
+    # Extract sessions 75-80 (2020-2025)
+    asyncio.run(run_extraction(data_path, output_path, sessions=[75, 76, 77, 78, 79, 80]))
