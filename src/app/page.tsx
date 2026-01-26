@@ -251,13 +251,16 @@ function DetailContent({ resolution }: { resolution: PBIResolution }) {
                 href={`https://undocs.org/en/${rep.symbol}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block rounded border p-2 text-sm hover:bg-gray-50"
+                className="flex gap-3 rounded border p-2 hover:bg-gray-50"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-un-blue shrink-0">{rep.symbol}</span>
-                  {rep.date && <span className="text-xs text-gray-400 shrink-0">{rep.date}</span>}
+                {rep.thumbnail && (
+                  <img src={rep.thumbnail} alt="" className="h-24 w-auto shrink-0 rounded border bg-gray-100" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="font-mono text-sm text-un-blue">{rep.symbol}</div>
+                  {rep.date && <div className="text-xs text-gray-400">{rep.date}</div>}
+                  {rep.title && <p className="mt-1 text-sm text-gray-600 line-clamp-3">{rep.title}</p>}
                 </div>
-                {rep.title && <p className="mt-1 text-sm text-gray-600">{rep.title}</p>}
               </a>
             ))}
           </div>

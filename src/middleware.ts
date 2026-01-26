@@ -27,7 +27,7 @@ async function verifySessionToken(token: string): Promise<boolean> {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/" || PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return NextResponse.next();
-  if (pathname.startsWith("/_next") || pathname.startsWith("/images") || pathname.startsWith("/data")) return NextResponse.next();
+  if (pathname.startsWith("/_next") || pathname.startsWith("/images") || pathname.startsWith("/data") || pathname.startsWith("/thumbnails")) return NextResponse.next();
   const session = request.cookies.get("auth_session")?.value;
   if (!session || !(await verifySessionToken(session))) return NextResponse.redirect(new URL("/about", request.url));
   return NextResponse.next();

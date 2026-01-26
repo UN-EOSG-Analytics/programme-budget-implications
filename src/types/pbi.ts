@@ -97,6 +97,7 @@ export interface PBIResolution {
     symbol: string;
     title: string | null;
     date: string | null;
+    thumbnail: string | null;
   }[];
 }
 
