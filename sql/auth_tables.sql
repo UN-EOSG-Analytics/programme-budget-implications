@@ -1,6 +1,7 @@
 -- Database schema for UN Website template with auth
 -- Replace 'pbis' with your app's schema name (must match DB_SCHEMA env var)
 -- Run: psql $DATABASE_URL -f sql/auth_tables.sql
+-- Then create the dedicated app role: sql/migrations/001_create_app_role.sql
 
 CREATE SCHEMA IF NOT EXISTS pbis;
 
@@ -89,3 +90,15 @@ INSERT INTO pbis.allowed_domains (entity, domain) VALUES
   ('UNSSC', 'unssc.org'),
   ('UNU', 'unu.edu')
 ON CONFLICT DO NOTHING;
+
+-- Grants for the dedicated app role (created in sql/migrations/001_create_app_role.sql).
+-- Guarded so this file also runs on databases where the role doesn't exist yet.
+DO $$
+BEGIN
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'pbis_app') THEN
+    GRANT USAGE ON SCHEMA pbis TO pbis_app;
+    GRANT SELECT, INSERT, UPDATE ON pbis.users TO pbis_app;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON pbis.magic_tokens TO pbis_app;
+    GRANT SELECT ON pbis.allowed_domains TO pbis_app;
+  END IF;
+END $$;

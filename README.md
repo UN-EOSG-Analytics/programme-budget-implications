@@ -42,11 +42,26 @@ cp .env.template .env.local
 ```
 
 Required variables:
-- `DATABASE_URL` - PostgreSQL connection string
+- `DATABASE_URL` - PostgreSQL connection string (use the dedicated `pbis_app` role, see below)
 - `AWS_API_URL` - UN Library API endpoint
 - `OPENAI_API_KEY` - For extraction
 
-### 3. Run the app
+### 3. Set up the database
+
+Run as the database admin/owner:
+
+```bash
+psql $ADMIN_DATABASE_URL -f sql/auth_tables.sql
+psql $ADMIN_DATABASE_URL -f sql/pbi_table.sql
+psql $ADMIN_DATABASE_URL -v pbis_app_password='<strong password>' -f sql/migrations/001_create_app_role.sql
+```
+
+The last step creates `pbis_app`, a least-privilege role the app connects as
+(read-only on PBI data, read/write on the auth tables). Set `DATABASE_URL` in
+`.env.local` to connect as `pbis_app`; the admin connection is only needed for
+schema changes and the Python data pipeline.
+
+### 4. Run the app
 
 ```bash
 npm run dev

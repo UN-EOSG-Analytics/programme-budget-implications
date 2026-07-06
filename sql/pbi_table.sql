@@ -95,3 +95,14 @@ USING hnsw (embedding vector_cosine_ops)
 WITH (m = 16, ef_construction = 64);
 
 COMMENT ON COLUMN pbis.pbis.embedding IS 'Vector embedding from text-embedding-3-large (1024 dimensions) for semantic similarity search';
+
+-- Grant for the dedicated app role (created in sql/migrations/001_create_app_role.sql).
+-- The app only reads PBI data; writes come from the Python pipeline.
+-- Guarded so this file also runs on databases where the role doesn't exist yet.
+DO $$
+BEGIN
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'pbis_app') THEN
+    GRANT USAGE ON SCHEMA pbis TO pbis_app;
+    GRANT SELECT ON pbis.pbis TO pbis_app;
+  END IF;
+END $$;
