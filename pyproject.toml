@@ -3,7 +3,7 @@ name = "un-website-boilerplate"
 version = "0.1.0"
 description = "UN Website Boilerplate"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "aiolimiter>=1.2.1",
     "backoff>=2.2.1",
@@ -18,3 +18,7 @@ dependencies = [
     "requests>=2.32.5",
     "tqdm>=4.67.1",
 ]
+
+[tool.uv]
+required-version = ">=0.13.4"
+exclude-newer = "7 days"
